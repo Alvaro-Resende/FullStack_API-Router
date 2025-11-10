@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Blog_User {
+  userId         Int            @id @default(autoincrement())
+  nome           String
+  email          String         @unique
+  celular        String         @unique
+  posts          Blog_Posts[] // um usuário pode ter vários posts.
+  urlImagem      String?       @default("") //campo opcional para URL da imagem
+  senha          String        @default("")
+  created_at     DateTime       @default(now())
+  edited_at      DateTime       @default(now())
+}
+
+
+model Blog_Posts {
+  id             Int           @id @default(autoincrement())
+  descricao      String
+  dia            DateTime
+  hora           String
+  status         Boolean       @default(false)
+  tituloPost     String?  //campo opcional para título da imagem
+  urlImagem      String?       @default("") //campo opcional para URL da imagem
+  categoria      Categoria //campo para categoria da tarefa
+  created_at     DateTime      @default(now()) // campo para data dee criação da tarefa
+  edited_at      DateTime      @default(now()) // campo opcional para data de edição da tarefa
+  userId         Int
+  User           Blog_User @relation(fields: [userId], references: [userId], onDelete: Cascade) // relação com o modelo User
+
+  @@map("Blog_Post") // nome da tabela no banco de dados
+}
+
+
+enum Categoria {
+  Trabalho
+  Estudos
+  Lazer
+  Pessoal
+  Outro
+}
+
+// Um usuário pode ter varias tarefas, mas cada tarefa pertence a um único usuário
+// Relação entre User e Tarefas é de um para muitos (1:N)
